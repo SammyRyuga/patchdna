@@ -4,7 +4,7 @@ Target 3:45, 1080p or higher. Use the real workbench and show the provider statu
 
 | Time | Exact on-screen action | Narration |
 | --- | --- | --- |
-| 0:00–0:25 | Open Overview. Point to the three-step guided demo. Click **Explore live demo**. | “I’m [name]. PatchDNA helps the person on call recover the experiments from the last incident. What did somebody try, what did it do, and is that relevant here?” |
+| 0:00–0:25 | Open the landing page. Step through the synthetic replay, then click **Run guided demo**. | “I’m [name]. PatchDNA helps the person on call recover the experiments from the last incident. What did somebody try, what did it do, and is that relevant here?” |
 | 0:25–0:55 | In scenario A, read the exhaustion and missing-release lines. Click **Create incident**, clear **Use Hindsight memory**, and click **Start analysis**. | “Checkout is dropping requests. The log shows a pool timeout and connections that stay checked out after the traffic drains. I’ll test an intervention that can look attractive when requests are piling up.” |
 | 0:55–1:25 | Select **Increase pool capacity** and click **Run verification**. Expand the test trace. Show the failed result and the retention state. | “A bigger pool serves eight requests. Sixteen still get rejected, and all eight connections remain checked out. The test captures both the apparent improvement and the unresolved leak.” |
 | 1:25–1:55 | Select **Restore connection cleanup** and run verification. Open **Memory explorer**, expand both records, and show the document IDs and final evidence. | “With cleanup restored, all 24 requests complete and the pool drains. Hindsight retained both outcomes. Each document traces back to the same incident and to the specific test result.” |

@@ -1,49 +1,100 @@
 import { useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { BookOpen, Database, Search, Sparkles } from 'lucide-react'
-import { api } from '../api'
+import { ArrowRight, BookOpen, Database, Link2, Search, Sparkles } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { api, dateTime, labelRepair } from '../api'
 import type { Memory, Reflection } from '../api'
-import { Empty, ErrorBox, Header, Loading, MemoryRecord, Panel, Pill } from '../ui'
+import { Empty, ErrorBox, Header, Loading, MemoryDetail, outcomeTone, Panel, Pill } from '../ui'
+
+type Mode = 'documents' | 'recall' | 'reflect'
+interface Results { bank: string; items: Memory[] }
+interface Documents extends Results { total: number }
 
 export function Explorer() {
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(0)
-  const [mode, setMode] = useState<'documents' | 'recall' | 'reflect'>('documents')
-  const bank = useQuery({ queryKey: ['memories', page], queryFn: () => api<{bank: string; total: number; items: Memory[]}>(`/memories?offset=${page * 20}`) })
-  const recall = useMutation({ mutationFn: (value: string) => api<{bank: string; items: Memory[]}>('/memories/recall', { query: value }) })
+  const [mode, setMode] = useState<Mode>('documents')
+  const [selection, setSelection] = useState('')
+  const bank = useQuery({ queryKey: ['memories', page], queryFn: () => api<Documents>(`/memories?offset=${page * 20}`) })
+  const recall = useMutation({ mutationFn: (value: string) => api<Results>('/memories/recall', { query: value }) })
   const reflect = useMutation({ mutationFn: (value: string) => api<Reflection>('/memories/reflect', { query: value }) })
-  const rows = mode === 'documents' ? bank.data?.items : recall.data?.items
+  const submitted = query.trim()
+  const canSearch = submitted.length >= 3
+  const result = mode === 'documents' ? bank.data : recall.data
+  const rows = result?.items
+  const selected = rows?.find((record) => record.id === selection) ?? rows?.[0]
+  const loading = mode === 'documents' ? bank.isPending : mode === 'recall' ? recall.isPending : reflect.isPending
+  const error = mode === 'documents' ? bank.error : mode === 'recall' ? recall.error : reflect.error
+  const retry = mode === 'documents' ? () => void bank.refetch() : canSearch
+    ? () => mode === 'recall' ? recall.mutate(submitted) : reflect.mutate(submitted) : undefined
+
+  const search = (next: 'recall' | 'reflect') => {
+    if (!canSearch || recall.isPending || reflect.isPending) return
+    setSelection('')
+    setMode(next)
+    if (next === 'recall') recall.mutate(submitted)
+    else reflect.mutate(submitted)
+  }
+  const choosePage = (next: number) => { setPage(next); setSelection('') }
+
   return <>
-    <Header title="Memory explorer" description="Inspect the failed and successful repairs stored in the Hindsight demo bank." />
-    <div className="explorer-grid">
-      <Panel title="Search historical evidence" icon={Search}>
-        <form onSubmit={(event) => { event.preventDefault(); setMode('recall'); recall.mutate(query.trim()) }}>
-          <label>Question or symptom<textarea value={query} onChange={(event) => setQuery(event.target.value)} required minLength={3} maxLength={1000} rows={4} placeholder="What happened when checkout increased its pool capacity?" /></label>
-          <div className="actions-row"><button className="button primary" disabled={query.trim().length < 3 || recall.isPending}><Search size={16} />Recall experiences</button>
-            <button type="button" className="button secondary" disabled={query.trim().length < 3 || reflect.isPending} onClick={() => { setMode('reflect'); reflect.mutate(query.trim()) }}><Sparkles size={16} />Reflect</button></div>
-        </form>
-        <p className="muted">Recall returns indexed facts and their source documents. Reflect asks Hindsight for a synthesis with references.</p>
-      </Panel>
-      <Panel title={mode === 'documents' ? 'Retained documents' : mode === 'recall' ? 'Recalled experiences' : 'Hindsight reflection'} icon={Database}>
-        <div className="record-heading">{bank.data?.bank && <Pill tone="accent">{bank.data.bank}</Pill>}
-          {mode === 'documents' && bank.data && <span>{bank.data.total} documents</span>}
-          {mode !== 'documents' && <button className="text-button" onClick={() => setMode('documents')}>Browse documents</button>}</div>
-        {mode === 'documents' && <><ErrorBox error={bank.error} retry={() => void bank.refetch()} />{bank.isPending && <Loading />}</>}
-        {mode === 'recall' && <><ErrorBox error={recall.error} retry={query.trim().length >= 3 ? () => recall.mutate(query.trim()) : undefined} />{recall.isPending && <Loading text="Recalling Hindsight experiences…" />}</>}
-        {mode === 'reflect' ? <>
-          <ErrorBox error={reflect.error} retry={query.trim().length >= 3 ? () => reflect.mutate(query.trim()) : undefined} />
-          {reflect.isPending && <Loading text="Hindsight is reflecting…" />}
-          {reflect.isSuccess && <><div className="reflection">{reflect.data.text}</div>
-            <h3>Referenced facts</h3>{reflect.data.sources.map((fact, i) => <blockquote key={fact.id || i}>{fact.text}<small>{fact.document_id}</small></blockquote>)}</>}
-        </> : <>
-          {rows?.length === 0 && <Empty><BookOpen size={24} />{mode === 'documents' ? 'No retained outcomes. Run verification in the workbench.' : 'No matching experiences were returned.'}</Empty>}
-          {rows?.map((record) => <MemoryRecord record={record} key={record.id} />)}
-          {mode === 'documents' && bank.data && bank.data.total > 20 && <div className="actions-row">
-            <button className="button secondary" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</button>
-            <button className="button secondary" disabled={(page + 1) * 20 >= bank.data.total} onClick={() => setPage(page + 1)}>Next</button>
-          </div>}
-        </>}
-      </Panel>
+    <Header title="Memory explorer" description="Follow a retained repair from its source incident to the facts Hindsight can recall." />
+    <div className="memory-search">
+      <form onSubmit={(event) => { event.preventDefault(); search('recall') }}>
+        <label htmlFor="memory-query">Ask about a past incident</label>
+        <div className="memory-search-field"><Search size={20} /><input id="memory-query" value={query} onChange={(event) => setQuery(event.target.value)}
+          required minLength={3} maxLength={1000} placeholder="What failed when Checkout ran out of connections?" /></div>
+        <button className="button primary" disabled={!canSearch || recall.isPending || reflect.isPending}>Recall evidence</button>
+        <button type="button" className="button secondary" disabled={!canSearch || recall.isPending || reflect.isPending} onClick={() => search('reflect')}>
+          <Sparkles size={16} />Reflect
+        </button>
+      </form>
     </div>
+    <div className="library-label">
+      <div><Database size={18} /><strong>{mode === 'documents' ? 'Retained documents' : mode === 'recall' ? 'Recalled experiences' : 'Hindsight reflection'}</strong>
+        {mode === 'documents' && bank.data && <Pill>{bank.data.total} documents</Pill>}
+        {result?.bank && <span className="bank-name">{result.bank}</span>}</div>
+      {mode !== 'documents' && <button type="button" className="text-button" onClick={() => { setMode('documents'); setSelection('') }}>Browse retained documents</button>}
+    </div>
+    <ErrorBox error={error} retry={retry} />
+    {loading && <Loading text={mode === 'documents' ? 'Loading the Hindsight bank…' : 'Querying Hindsight…'} />}
+    {!loading && mode === 'reflect' && reflect.data &&
+      <Panel title="Reflection and sources" icon={Sparkles}>
+        <p className="reflection">{reflect.data.text}</p>
+        {!!reflect.data.sources.length && <h3 className="detail-title">Referenced facts</h3>}
+        {reflect.data.sources.map((fact, i) => <blockquote key={fact.id || i}>{fact.text}<small>{fact.document_id}</small></blockquote>)}
+      </Panel>
+    }
+    {!loading && mode !== 'reflect' && selected && <div className="explorer-grid">
+      <div className="memory-list" aria-label="Memory documents">
+        {rows?.map((record) => {
+          const info = record.metadata
+          const recorded = info.recorded_at || record.created_at
+          return <button type="button" className="memory-row" aria-pressed={selected.id === record.id} key={record.id} onClick={() => setSelection(record.id)}>
+            <span className="memory-row-track"><i className={`status-dot ${info.outcome === 'passed' ? 'green' : info.outcome === 'failed' ? 'red' : ''}`} /></span>
+            <span className="memory-row-text"><small>{info.service || 'Hindsight'}{recorded ? ` · ${dateTime(recorded)}` : ''}</small>
+              <strong>{labelRepair(info.repair || record.id)}</strong></span>
+            <Pill tone={outcomeTone(info.outcome)}>{info.outcome || 'Retained'}</Pill>
+          </button>
+        })}
+        {mode === 'documents' && bank.data && bank.data.total > 20 && <div className="pager">
+          <button type="button" className="button secondary" disabled={page === 0} onClick={() => choosePage(page - 1)}>Previous</button>
+          <button type="button" className="button secondary" disabled={(page + 1) * 20 >= bank.data.total} onClick={() => choosePage(page + 1)}>Next</button>
+        </div>}
+      </div>
+      <Panel title={labelRepair(selected.metadata.repair || 'Hindsight document')} icon={Link2}>
+        <div className="provenance">
+          {selected.metadata.incident_id && <><Link to={"/workbench/" + selected.metadata.incident_id}><Link2 size={15} /> Source incident</Link><ArrowRight size={14} /></>}
+          <span><Database size={15} /> Hindsight document</span>
+          {selected.facts.length > 0 && <><ArrowRight size={14} /><span>{selected.facts.length} recalled {selected.facts.length === 1 ? 'fact' : 'facts'}</span></>}
+        </div>
+        <MemoryDetail record={selected} />
+      </Panel>
+    </div>}
+    {!loading && mode !== 'reflect' && !selected && <Empty><BookOpen size={26} />
+      <strong>{error ? 'The memory bank could not be read' : mode === 'recall' ? 'No matching experiences' : 'No retained experiences yet'}</strong>
+      <span>Run a repair in the workbench to verify and retain its outcome.</span>
+      <Link to="/workbench?scenario=checkout&guide=1">Open Checkout <ArrowRight size={15} /></Link>
+    </Empty>}
   </>
 }

@@ -53,7 +53,7 @@ The CLI runs the first three scenarios against a running backend and prints the 
 .venv\Scripts\python.exe scripts/demo.py --compare
 ```
 
-The local screenshots show the [dashboard](docs/screenshots/dashboard.png) and the [checkout evidence trace](docs/screenshots/workbench.png).
+See the [redesign and browser captures](docs/redesign.md), the [incident dashboard](docs/screenshots/dashboard.png), and the [Checkout verification trace](docs/screenshots/workbench.png).
 
 ## Architecture and evidence
 
@@ -90,7 +90,7 @@ For a credentialed run, use `$env:RUN_DEMO_SMOKE = 'true'` and execute `pytest -
 The Docker application is deployed on [Vercel](https://patchdna.vercel.app/) using the container runtime. Production build and FastAPI health/status/dashboard HTTP 200 responses were verified in Vercel's runtime logs. This is a synthetic demonstration deployment with ephemeral `/tmp` SQLite storage; incidents may disappear between function instances or cold starts. Real Hindsight Cloud and Groq operations remain unverified until provider API keys are configured. The Render Blueprint is retained as an optional alternative.
 
 
-The Docker image builds React and serves it from FastAPI on the same origin as the API. Use **Explore live demo** to start a labeled synthetic Checkout investigation. See the [Render deployment guide](docs/deployment.md), [demo script](DEMO_SCRIPT.md), and [submission checklist](docs/submission-checklist.md).
+The Docker image builds React and serves it from FastAPI on the same origin as the API. Use **Run guided demo** to start a labeled synthetic Checkout investigation. See the [Render deployment guide](docs/deployment.md), [demo script](DEMO_SCRIPT.md), and [submission checklist](docs/submission-checklist.md).
 
 - Verification covers three synthetic database-pool fixtures. Custom incident logs can be analyzed with Groq. They have no automated production verification.
 - The public configuration accepts synthetic scenarios. The local workspace assumes a single trusted operator. Keep confidential data out of it. Basic masking covers common credential formats, and submitted logs are sent to Groq for analysis.

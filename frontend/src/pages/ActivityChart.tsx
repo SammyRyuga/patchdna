@@ -6,11 +6,11 @@ export default function ActivityChart({ data }: { data: DashboardData['activity'
     <div className="chart" role="img" aria-label="Daily counts of passed and failed simulation verifications">
       <ResponsiveContainer width="100%" height={175}>
         <BarChart data={data}>
-          <XAxis dataKey="day" tickFormatter={(day: string) => day.slice(5)} tick={{ fill: '#a6afc4', fontSize: 12 }} />
-          <YAxis allowDecimals={false} tick={{ fill: '#a6afc4', fontSize: 12 }} width={25} />
-          <Tooltip cursor={{ fill: '#202b44' }} contentStyle={{ background: '#18223a', border: '1px solid #333e55', borderRadius: 8 }} />
-          <Bar dataKey="passed" fill="#58cda4" maxBarSize={34} isAnimationActive={false} />
-          <Bar dataKey="failed" fill="#f08a9b" maxBarSize={34} isAnimationActive={false} />
+          <XAxis dataKey="day" tickFormatter={(day: string) => day.slice(5)} tick={{ fill: '#b1c0b6', fontSize: 12 }} />
+          <YAxis allowDecimals={false} tick={{ fill: '#b1c0b6', fontSize: 12 }} width={25} />
+          <Tooltip cursor={{ fill: '#23342a' }} contentStyle={{ background: '#1a2a20', border: '1px solid #42584a', borderRadius: 8 }} />
+          <Bar dataKey="passed" fill="#85ca9b" maxBarSize={34} isAnimationActive={false} />
+          <Bar dataKey="failed" fill="#ed9b87" maxBarSize={34} isAnimationActive={false} />
         </BarChart>
       </ResponsiveContainer>
     </div>
