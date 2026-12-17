@@ -1,22 +1,20 @@
 services:
   - type: web
-    name: patchdna-api
-    runtime: python
+    name: patchdna
+    runtime: docker
     plan: free
-    rootDir: backend
-    buildCommand: python -m pip install -r requirements.txt
-    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    branch: main
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     healthCheckPath: /api/health
     envVars:
-      - key: PYTHON_VERSION
-        value: "3.12.12"
       - key: DEMO_ONLY
         value: "true"
       - key: HINDSIGHT_API_KEY
         sync: false
       - key: GROQ_API_KEY
         sync: false
-      - key: FRONTEND_URL
-        sync: false
       - key: HINDSIGHT_BANK_ID
         value: patchdna-hosted
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b

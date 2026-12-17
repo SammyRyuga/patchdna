@@ -8,6 +8,7 @@ from sqlalchemy import desc, func, select
 
 from app.config import get_settings
 from app.contracts import AnalyzeInput, DemoInput, IncidentInput, RecallInput, Repair, VerifyInput
+from app.frontend import FrontendFiles
 from app.investigation import create_incident, get_or_404, investigate, verify_attempt
 from app.memory import HindsightMemory, ProviderError
 from app.reasoning import GroqReasoner
@@ -218,6 +219,11 @@ def create_app(settings=None, memory=None, groq=None):
     def last_comparison(db=Depends(get_db)):
         record = db.scalar(select(Comparison).order_by(desc(Comparison.created_at)).limit(1))
         return record.result if record else None
+
+    if settings.frontend_dist_dir is not None:
+        if not (settings.frontend_dist_dir / "index.html").is_file():
+            raise RuntimeError("FRONTEND_DIST_DIR must contain the built Vite index.html.")
+        app.mount("/", FrontendFiles(directory=settings.frontend_dist_dir, html=True), name="frontend")
 
     return app
 

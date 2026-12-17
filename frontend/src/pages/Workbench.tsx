@@ -96,6 +96,10 @@ function Investigation({ incidentId, suggested, status }: { incidentId?: string;
           <button className="button primary" disabled={analyze.isPending} onClick={() => analyze.mutate()}><Play size={16} />{analyze.isPending ? 'Analyzing…' : 'Start analysis'}</button></div>}
       </Panel>
       <Panel title="Investigation results" icon={BrainCircuit}>
+        {status && <div className="record-heading">
+          <Pill>{status.groq === 'configured' ? 'Groq key configured' : 'Groq setup required'}</Pill>
+          {status.demo_only && <Pill tone="accent">Synthetic demo</Pill>}
+        </div>}
         {analyze.isPending && <Loading text={withMemory ? 'Recalling history and requesting a diagnosis…' : 'Requesting a diagnosis…'} />}
         <ErrorBox error={analyze.error} retry={() => analyze.mutate()} />
         {!run && !analyze.isPending && <Empty><BrainCircuit size={29} />Create an incident and start analysis to see the diagnosis and verification tools.</Empty>}

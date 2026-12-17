@@ -2,24 +2,30 @@
 
 ## GitHub
 
-From the repository root, sign in and check for a name collision. A 404 on the authenticated lookup confirms the name is available under the selected account. If a repository is found, inspect it and choose whether to use it before changing remotes.
+The release targets the public repository `SammyRyuga/patchdna` on `main`. Confirm the active account and inspect an existing repository before pushing. Preserve existing GitHub history.
 
 ```powershell
-gh auth login
-$owner = gh api user --jq .login
-gh repo view "$owner/patchdna"
-gh repo create patchdna --public --source . --remote origin --push
-gh repo view --json url,visibility,defaultBranchRef
+gh auth status
+gh api user --jq .login
+gh repo view SammyRyuga/patchdna --json url,visibility,defaultBranchRef
 git ls-remote --heads origin main
 ```
 
-## Render and Vercel
+## Run the production image locally
 
-1. Import the repository as a [Render Blueprint](https://render.com/docs/blueprint-spec). The blueprint creates a free Python web service called `patchdna-api`. Set `HINDSIGHT_API_KEY` and `GROQ_API_KEY` in Render's environment settings.
-2. In Vercel, import the repository with **Root Directory** set to `frontend` and **Framework** set to **Vite**. Add `VITE_API_BASE_URL=https://<your-render-service>.onrender.com/api` to the Production environment and deploy. [Vite on Vercel](https://vercel.com/docs/frameworks/frontend/vite)
-3. Set Render's `FRONTEND_URL` to the verified Vercel origin, such as `https://patchdna.vercel.app`. Redeploy the backend so API CORS uses that exact origin.
-4. Confirm the Render `/api/health` and `/api/system/status` endpoints, open the Vercel dashboard and verify checkout retention and a fresh-session billing recall. Verify a direct link to `/workbench` also loads on Vercel.
+```powershell
+docker build -t patchdna:local .
+docker run --rm -p 127.0.0.1:10000:10000 patchdna:local
+```
 
-The free service has an ephemeral filesystem. For durable incident history, upgrade to a Render plan that supports a persistent disk, mount it at `/var/data`, and set `DATABASE_URL=sqlite:////var/data/patchdna.db`. The demo bank lives in Hindsight Cloud on either plan. [Render persistent disks](https://render.com/docs/disks)
+Open [the local container](http://127.0.0.1:10000/). For a credentialed container, add `--env-file .env` and explicitly pass `-e DEMO_ONLY=true -e DATABASE_URL=sqlite:////var/lib/patchdna/patchdna.db` to keep the hosted defaults. The image accepts Render’s `PORT` and binds to `0.0.0.0`.
 
-`DEMO_ONLY=true` restricts the public backend to synthetic input. Provider calls can still use quota. For workloads with private data or public traffic, add authenticated access and rate limiting before enabling custom incident intake.
+## Deploy to Render
+
+1. Use the repository root Dockerfile on `main`. The [Render Blueprint](https://render.com/docs/blueprint-spec) declares one free Docker web service named `patchdna`, with health checks at `/api/health`. If using the Blueprint dashboard, authorize GitHub access to the repository when prompted. [Render Docker services](https://render.com/docs/docker)
+2. Configure `HINDSIGHT_API_KEY` and `GROQ_API_KEY` in the Render service’s **Environment** settings. `HINDSIGHT_BANK_ID` defaults to `patchdna-hosted` in the Blueprint. `GROQ_MODEL` defaults to `openai/gpt-oss-120b`. The browser calls the same origin under `/api`; it receives neither provider key.
+3. After a successful deploy, verify the assigned Render URL, `/api/health`, and direct navigation to `/workbench`, `/memory`, and `/compare`. Run Checkout with both repair attempts, then create Billing in a fresh session. Verify that the cited memory IDs match the stored documents.
+
+Without provider keys, the public workbench identifies the missing setup, and the deterministic synthetic verifier remains available. Deployments and free instance restarts can clear the local SQLite history. Recreate incidents using **Explore live demo** after a reset. Hindsight Cloud retains previously saved repair evidence independently of that history, so a fresh Billing investigation can still recall prior Checkout experiences. Old incident links can expire when SQLite resets. [Render free instance limits](https://render.com/docs/free)
+
+For durable relational history, a separately authorized Render plan with a persistent disk can mount `/var/lib/patchdna`. The free Blueprint declares no disk or paid resources. [Render persistent disks](https://render.com/docs/disks)

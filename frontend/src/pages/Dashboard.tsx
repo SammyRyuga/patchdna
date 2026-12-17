@@ -24,7 +24,7 @@ export function Dashboard({ status }: { status?: Status }) {
       <div><div className="mission-tag"><FlaskConical size={15} /> Guided demo</div>
         <h2>The AI that remembers<br className="hero-break" /> the fixes that failed.</h2>
         <p>Reproduce a connection leak, verify two repairs, then investigate a fresh incident with the resulting Hindsight evidence.</p>
-        <Link className="button mission-action" to="/workbench?scenario=checkout">Open checkout scenario<ArrowRight size={17} /></Link>
+        <Link className="button mission-action" to="/workbench?scenario=checkout">Explore live demo<ArrowRight size={17} /></Link>
       </div>
       <ol className="flow">
         <li><span className="flow-icon red"><XCircle size={20} /></span><div><strong>Verify a failed repair</strong><small>Checkout API · Pool capacity</small></div></li>

@@ -2,13 +2,15 @@
 
 | Check | Result |
 | --- | --- |
-| Backend pytest | **13 passed, 1 skipped.** The skipped test requires configured live Hindsight Cloud and Groq credentials. The test run emitted dependency deprecation warnings from Starlette and the Hindsight SDK. |
+| Backend pytest | **15 passed, 1 skipped.** The skipped test requires configured live Hindsight Cloud and Groq credentials. The test run emitted dependency deprecation warnings from Starlette and the Hindsight SDK. |
 | Frontend | **Type check, ESLint and Vite production build passed.** The activity chart loads in a separate chunk. |
 | Browser end-to-end | **Passed** in Edge at 1440 px desktop and 390 px mobile widths. Tested loading the dashboard, creating Checkout, recording both repairs, reloading saved evidence, navigating all four screens, rendering the verification chart, and showing provider error states. |
 | Controlled-provider browser flow | **Passed.** A fresh browser session showed both checkout memories, the failed-fix caution citation, the successful-fix citation, the traffic counterexample, the comparison tie, and Hindsight recall and reflection views. These checks used controlled HTTP providers. |
 | CLI | Ran against a started FastAPI API and received explicit missing-credential states. |
 | Startup, validation, and local durability | Health endpoint succeeded. Oversized and invalid inputs were rejected. Verified attempt retries reused the local attempt ID. A restarted application reloaded its SQLite records. |
-| Deployment and CI configuration | Both YAML files parsed locally. GitHub Actions and the hosted deployment require a published repository. |
+| Production Docker | **Passed.** Built the Linux image and started it with a non-default `PORT`. Verified the non-root process, writable SQLite directory, and absence of a bundled dotenv file. |
+| Container browser smoke | **Passed.** Verified same-origin API calls, refreshed deep links, JS, CSS, favicon, mobile navigation, both Checkout repair results, and the comparison’s missing-provider states. Unknown API routes returned JSON 404. |
+| Render Blueprint | Passed Render’s public JSON Schema. The local Render CLI requested its own authentication to run account-specific validation. |
 | Content guide | The article is within 800–1,500 words and the LinkedIn draft is under 800 characters. Both omit event references. |
 
 ## Observed simulation results
@@ -26,7 +28,7 @@ The official Hindsight SDK sent bank creation, synchronous retain, document list
 ## External verification pending
 
 - **Hindsight Cloud and Groq**. Neither API key was configured during QA. Run `RUN_DEMO_SMOKE=true` in the process environment to verify Cloud retention, recall with a new SDK client, and real model citation in a new application. The test prints document IDs and keeps the isolated bank.
-- **GitHub, Render and Vercel**. GitHub CLI requires sign-in. No repository publication, hosted URLs or cloud CI runs were verified.
+- **GitHub and Render**. The local production container passed. The public GitHub push, Render deployment and public smoke test require completion of GitHub authentication.
 - **Band**. Windows installer signature was valid and Band 0.6.3 installed. Preflight confirmed the daemon. The account check reported no configured Band account.
 - **Submission**. Recording, public posts, per-member links and final submission remain pending.
 

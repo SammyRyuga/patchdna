@@ -20,3 +20,7 @@ The pool checks three invariants before marking a repair verified. Every request
 The branches share one incident and the same prompt, model and completion settings. The experimental input is the recalled history. Comparisons draw from checkout-tagged documents and skip retention so repeated runs leave the evidence bank intact. The UI reports the actual proposal and verifier result for both branches.
 
 SQLite stores incidents, runs, attempts and comparison snapshots. The unique run/repair pair gives retries a stable document ID. Demo and workspace banks are separate. A deployment using a free Render service may lose SQLite links to older incidents after a restart while Cloud documents remain browseable.
+
+## Production routing
+
+The multi-stage Docker image builds the Vite bundle and runs FastAPI under Uvicorn as a non-root user. FastAPI serves the API at `/api`, the bundle at `/`, and the same React entry point on browser refresh of nested application routes. Missing API endpoints and absent assets return HTTP 404. Render probes `/api/health` on the one free service. Provider credentials are server-side runtime environment variables.

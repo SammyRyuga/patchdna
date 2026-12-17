@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     groq_model: str = "openai/gpt-oss-120b"
     database_url: str = "sqlite:///./patchdna.db"
     frontend_url: str = "http://localhost:5173"
+    frontend_dist_dir: Path | None = None
     demo_only: bool = False
 
 

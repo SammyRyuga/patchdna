@@ -34,7 +34,7 @@ Paste your [Hindsight Cloud](https://ui.hindsight.ai/) and [Groq Console](https:
 | `GROQ_API_KEY`, `GROQ_BASE_URL`, `GROQ_MODEL` | Groq access. Default model is `openai/gpt-oss-120b`. |
 | `DATABASE_URL` | SQLite URL. The default creates `patchdna.db` in the backend process working directory. |
 | `FRONTEND_URL` | Exact allowed browser origin |
-| `VITE_API_BASE_URL` | Browser API base. Use `/api` for local Vite and an absolute HTTPS URL ending in `/api` for Vercel. |
+| `VITE_API_BASE_URL` | Browser API base. Use `/api` for local Vite and the same-origin Render deployment. |
 | `DEMO_ONLY` | Restrict hosted builds to synthetic incidents |
 
 ## Run the demonstration
@@ -85,7 +85,7 @@ For a credentialed run, use `$env:RUN_DEMO_SMOKE = 'true'` and execute `pytest -
 
 ## Deployment and known limits
 
-See [Render and Vercel setup](docs/deployment.md), the [demo script](DEMO_SCRIPT.md) and [submission checklist](docs/submission-checklist.md).
+The Docker image builds React and serves it from FastAPI on the same origin as the API. Use **Explore live demo** to start a labeled synthetic Checkout investigation. See the [Render deployment guide](docs/deployment.md), [demo script](DEMO_SCRIPT.md), and [submission checklist](docs/submission-checklist.md).
 
 - Verification covers three synthetic database-pool fixtures. Custom incident logs can be analyzed with Groq. They have no automated production verification.
 - The public configuration accepts synthetic scenarios. The local workspace assumes a single trusted operator. Keep confidential data out of it. Basic masking covers common credential formats, and submitted logs are sent to Groq for analysis.
