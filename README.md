@@ -2,7 +2,7 @@
 
 **The AI that remembers the fixes that failed.**
 
-[Public GitHub repository](https://github.com/SammyRyuga/patchdna)
+[Live deployment](https://patchdna.vercel.app/) · [Public GitHub repository](https://github.com/SammyRyuga/patchdna)
 
 When a database pool runs out of connections, increasing capacity can buy time while a leak keeps growing. PatchDNA records the actual result of that intervention, recalls it during a later incident, and shows which prior outcomes the agent cited. A deterministic simulator then measures the candidate repair against the current fixture.
 
@@ -86,6 +86,9 @@ npm --prefix frontend run build
 For a credentialed run, use `$env:RUN_DEMO_SMOKE = 'true'` and execute `pytest -m live -s` from `backend` with the project virtual environment. It creates a uniquely named Cloud demo bank and a fresh local database, prints the matching document IDs and records whatever IDs the model actually cited. Test banks are kept for verification. See the [QA report](docs/qa-report.md).
 
 ## Deployment and known limits
+
+The Docker application is deployed on [Vercel](https://patchdna.vercel.app/) using the container runtime. Production build and FastAPI health/status/dashboard HTTP 200 responses were verified in Vercel's runtime logs. This is a synthetic demonstration deployment with ephemeral `/tmp` SQLite storage; incidents may disappear between function instances or cold starts. Real Hindsight Cloud and Groq operations remain unverified until provider API keys are configured. The Render Blueprint is retained as an optional alternative.
+
 
 The Docker image builds React and serves it from FastAPI on the same origin as the API. Use **Explore live demo** to start a labeled synthetic Checkout investigation. See the [Render deployment guide](docs/deployment.md), [demo script](DEMO_SCRIPT.md), and [submission checklist](docs/submission-checklist.md).
 
