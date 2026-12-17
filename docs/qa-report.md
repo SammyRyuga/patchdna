@@ -28,7 +28,7 @@ The official Hindsight SDK sent bank creation, synchronous retain, document list
 ## External verification pending
 
 - **Hindsight Cloud and Groq**. Neither API key was configured during QA. Run `RUN_DEMO_SMOKE=true` in the process environment to verify Cloud retention, recall with a new SDK client, and real model citation in a new application. The test prints document IDs and keeps the isolated bank.
-- **GitHub and Render**. The local production container passed. The public GitHub push, Render deployment and public smoke test require completion of GitHub authentication.
+- **GitHub and Render**. The public [GitHub repository](https://github.com/SammyRyuga/patchdna) contains the verified release on `main`. The Render deployment and public smoke test remain pending.
 - **Band**. Windows installer signature was valid and Band 0.6.3 installed. Preflight confirmed the daemon. The account check reported no configured Band account.
 - **Submission**. Recording, public posts, per-member links and final submission remain pending.
 

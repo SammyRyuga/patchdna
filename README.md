@@ -2,6 +2,8 @@
 
 **The AI that remembers the fixes that failed.**
 
+[Public GitHub repository](https://github.com/SammyRyuga/patchdna)
+
 When a database pool runs out of connections, increasing capacity can buy time while a leak keeps growing. PatchDNA records the actual result of that intervention, recalls it during a later incident, and shows which prior outcomes the agent cited. A deterministic simulator then measures the candidate repair against the current fixture.
 
 ## Local setup
