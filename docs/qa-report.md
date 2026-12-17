@@ -5,6 +5,7 @@
 | Backend pytest | **13 passed, 1 skipped.** The skipped test requires configured live Hindsight Cloud and Groq credentials. The test run emitted dependency deprecation warnings from Starlette and the Hindsight SDK. |
 | Frontend | **Type check, ESLint and Vite production build passed.** The activity chart loads in a separate chunk. |
 | Browser end-to-end | **Passed** in Edge at 1440 px desktop and 390 px mobile widths. Tested loading the dashboard, creating Checkout, recording both repairs, reloading saved evidence, navigating all four screens, rendering the verification chart, and showing provider error states. |
+| Controlled-provider browser flow | **Passed.** A fresh browser session showed both checkout memories, the failed-fix caution citation, the successful-fix citation, the traffic counterexample, the comparison tie, and Hindsight recall and reflection views. These checks used controlled HTTP providers. |
 | CLI | Ran against a started FastAPI API and received explicit missing-credential states. |
 | Startup, validation, and local durability | Health endpoint succeeded. Oversized and invalid inputs were rejected. Verified attempt retries reused the local attempt ID. A restarted application reloaded its SQLite records. |
 | Deployment and CI configuration | Both YAML files parsed locally. GitHub Actions and the hosted deployment require a published repository. |
