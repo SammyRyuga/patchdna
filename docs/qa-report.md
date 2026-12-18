@@ -13,6 +13,21 @@
 | Render Blueprint | Passed Render’s public JSON Schema. The local Render CLI requested its own authentication to run account-specific validation. |
 | Content guide | The article is within 800–1,500 words and the LinkedIn draft is under 800 characters. Both omit event references. |
 
+## Release verification on the redesigned build
+
+- A clean Chrome session opened the public landing page, overview, guided workbench, Memory explorer, and comparison. The interactive replay advanced, and the landing page fit 390, 768, and 1440 px viewports. No uncaught browser exceptions were observed. The public API reported that both hosted providers needed setup during this check.
+- A fresh local install passed all 15 non-live backend tests, TypeScript, ESLint, and the production frontend build. Chrome exercised Checkout verification, Billing citations, and a comparison tie against controlled providers.
+- The credentialed smoke passed against Hindsight Cloud and Groq. Billing recalled both exact Checkout document IDs in a fresh FastAPI application with a new SQLite database. Groq cited the passing cleanup and the failed capacity increase.
+- A separate credentialed Chrome walkthrough retained both Checkout outcomes and recalled both in Billing. Groq cited the cleanup record in that investigation. Both comparison branches proposed cleanup. Chrome reported no uncaught exceptions.
+
+| Live smoke evidence | Value |
+| --- | --- |
+| Isolated Hindsight bank | `patchdna-smoke-e095b04402-demo` |
+| Checkout capacity increase · failed | `e5864e6e-54d6-4c3a-a03a-644688a511f1` |
+| Checkout connection cleanup · passed | `2e060ed9-126e-4d89-9f3d-fa982b7c605a` |
+| Billing recall | Both Checkout IDs returned |
+| Groq diagnosis | Both Checkout IDs cited |
+
 ## Observed simulation results
 
 | Scenario | Repair | Served | Rejected | Connections left checked out |
@@ -27,8 +42,7 @@ The official Hindsight SDK sent bank creation, synchronous retain, document list
 
 ## External verification pending
 
-- **Hindsight Cloud and Groq**. Neither API key was configured during QA. Run `RUN_DEMO_SMOKE=true` in the process environment to verify Cloud retention, recall with a new SDK client, and real model citation in a new application. The test prints document IDs and keeps the isolated bank.
-- **GitHub and Render**. The public [GitHub repository](https://github.com/SammyRyuga/patchdna) contains the verified release on `main`. The Render deployment and public smoke test remain pending.
+- **Vercel provider setup**. The [public demo](https://patchdna.vercel.app/) opens anonymously. Its provider configuration is separate from the local test. Render is an optional deployment target.
 - **Band**. Windows installer signature was valid and Band 0.6.3 installed. Preflight confirmed the daemon. The account check reported no configured Band account.
 - **Submission**. Recording, public posts, per-member links and final submission remain pending.
 

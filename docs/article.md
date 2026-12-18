@@ -1,4 +1,4 @@
-# I taught an incident agent to remember failure with Hindsight
+# How I record failed database repairs with Hindsight
 
 Doubling the connection pool let eight checkout requests through. Sixteen still failed, and all eight connections were checked out when traffic stopped. The failed fix became the most valuable thing the incident left behind.
 
@@ -63,8 +63,10 @@ This is the part of memory retrieval I care most about. A search result tells me
 
 Before / after sends the same incident, model configuration, prompt, and verification rules through two branches. The Hindsight branch can see recalled checkout records. Each branch can make one executable proposal. The harness records both outputs and leaves the evidence bank alone, so rerunning the comparison leaves the same historical input available.
 
-I tested the transport with the real Hindsight SDK pointed at a controlled HTTP fixture. A fresh application and SQLite database received the earlier negative and positive evidence from that endpoint, then passed it to a controlled Groq response. Both branches proposed cleanup and passed the verifier. That tie is useful: the history supplies an auditable reason to prefer cleanup even when current evidence already supports the same answer. A credentialed Cloud run is needed to see how live Groq weighs those memories and whether they change its recommendation.
+In the controlled integration test, both branches proposed cleanup and passed verification. In a separate live run, Hindsight Cloud retained the failed capacity increase and the successful cleanup. A fresh application with an empty SQLite database recalled both for Billing, and Groq cited both document IDs. That confirms the evidence can travel from one investigation to the next. Whether the history changes a recommendation depends on what the model already finds in the current incident.
 
 The most reusable lesson for me is to record the outcome that the next decision actually needs. Save what was tried. Save the observable condition that made it succeed or fail. Carry the ID through retrieval and display it beside the decision. Once those pieces exist, a later incident can build on that experiment.
 
-![PatchDNA showing the synthetic incident timeline and verification counts](screenshots/dashboard.png)
+![PatchDNA workbench showing the Checkout repair trace](https://raw.githubusercontent.com/SammyRyuga/patchdna/293a3a7141e2096a6fc9b81a0b1ff6502a0c76b0/docs/screenshots/workbench.png)
+
+The interactive replay and source code are both public. [PatchDNA demo](https://patchdna.vercel.app/) · [Source on GitHub](https://github.com/SammyRyuga/patchdna)

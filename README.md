@@ -83,14 +83,18 @@ npm --prefix frontend run lint
 npm --prefix frontend run build
 ```
 
-For a credentialed run, use `$env:RUN_DEMO_SMOKE = 'true'` and execute `pytest -m live -s` from `backend` with the project virtual environment. It creates a uniquely named Cloud demo bank and a fresh local database, prints the matching document IDs and records whatever IDs the model actually cited. Test banks are kept for verification. See the [QA report](docs/qa-report.md).
+For a credentialed run, configure both providers in the root `.env` and run the isolated live smoke from the repository root.
+
+```sh
+cd backend
+RUN_DEMO_SMOKE=true ../.venv/bin/python -m pytest -m live -s
+```
+
+In PowerShell, enter `backend`, set `$env:RUN_DEMO_SMOKE = 'true'` and run `..\.venv\Scripts\python.exe -m pytest -m live -s`. The smoke creates a uniquely named Cloud demo bank and fresh local databases, then prints the retained and recalled document IDs and any IDs the model cited. It keeps the test bank for verification. See the [QA report](docs/qa-report.md).
 
 ## Deployment and known limits
 
-The Docker application is deployed on [Vercel](https://patchdna.vercel.app/) using the container runtime. Production build and FastAPI health/status/dashboard HTTP 200 responses were verified in Vercel's runtime logs. This is a synthetic demonstration deployment with ephemeral `/tmp` SQLite storage; incidents may disappear between function instances or cold starts. Real Hindsight Cloud and Groq operations remain unverified until provider API keys are configured. The Render Blueprint is retained as an optional alternative.
-
-
-The Docker image builds React and serves it from FastAPI on the same origin as the API. Use **Run guided demo** to start a labeled synthetic Checkout investigation. See the [Render deployment guide](docs/deployment.md), [demo script](DEMO_SCRIPT.md), and [submission checklist](docs/submission-checklist.md).
+The [public Vercel deployment](https://patchdna.vercel.app/) serves React and FastAPI on one origin. Its SQLite history uses ephemeral `/tmp` storage. Incidents may disappear between function instances or cold starts. Use **Run guided demo** to start a synthetic Checkout investigation. See the [deployment guide](docs/deployment.md), [demo script](DEMO_SCRIPT.md), and [submission checklist](docs/submission-checklist.md).
 
 - Verification covers three synthetic database-pool fixtures. Custom incident logs can be analyzed with Groq. They have no automated production verification.
 - The public configuration accepts synthetic scenarios. The local workspace assumes a single trusted operator. Keep confidential data out of it. Basic masking covers common credential formats, and submitted logs are sent to Groq for analysis.
